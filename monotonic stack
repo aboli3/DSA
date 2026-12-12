@@ -1,0 +1,86 @@
+https://leetcode.com/discuss/post/2347639/a-comprehensive-guide-and-template-for-m-irii/
+
+## The main idea
+
+A **monotonic stack** is a stack that always stays **in order**, 
+either going up or going down. Before adding a new number, you remove the numbers that would break the order.
+
+It helps answer four questions about each number:
+
+| Question | Meaning |
+|---|---|
+| Next greater | First bigger number on the **right** |
+| Previous greater | First bigger number on the **left** |
+| Next smaller | First smaller number on the **right** |
+| Previous smaller | First smaller number on the **left** |
+
+## Only two patterns to remember
+
+- **Next** (right side): write the answer **while removing** a number.
+- **Previous** (left side): write the answer **after removing**, by looking at the top.
+
+## C++ code
+
+```cpp
+#include <iostream>
+#include <vector>
+#include <stack>
+using namespace std;
+
+vector<int> nextGreater(vector<int> arr) {
+    vector<int> ans(arr.size(), -1);
+    stack<int> st;                      // stores positions
+
+    for (int i = 0; i < arr.size(); i++) {
+        while (!st.empty() && arr[st.top()] < arr[i]) {
+            ans[st.top()] = i;          // i is the answer for the removed one
+            st.pop();
+        }
+        st.push(i);
+    }
+    return ans;
+}
+
+vector<int> previousGreater(vector<int> arr) {
+    vector<int> ans(arr.size(), -1);
+    stack<int> st;
+
+    for (int i = 0; i < arr.size(); i++) {
+        while (!st.empty() && arr[st.top()] <= arr[i]) {
+            st.pop();                   // too small, remove it
+        }
+        if (!st.empty()) {
+            ans[i] = st.top();          // top is the answer for i
+        }
+        st.push(i);
+    }
+    return ans;
+}
+
+int main() {
+    vector<int> arr = {4, 2, 1, 5};
+
+    for (int x : nextGreater(arr)) cout << x << " ";      // 3 3 3 -1
+    cout << endl;
+    for (int x : previousGreater(arr)) cout << x << " ";  // -1 0 1 -1
+}
+```
+
+The answers are **positions**, counting from 0. So `3` means "the number at position 3", which is `5`. And `-1` means "not found".
+
+## For smaller numbers
+
+Just flip the sign in the `while` line:
+
+| To find | Condition |
+|---|---|
+| Next greater | `arr[st.top()] < arr[i]` |
+| Previous greater | `arr[st.top()] <= arr[i]` |
+| Next smaller | `arr[st.top()] > arr[i]` |
+| Previous smaller | `arr[st.top()] >= arr[i]` |
+
+## Why is it fast?
+
+Each number goes into the stack once and comes out at most once, so the time is **O(n)**. The stack can hold all the numbers, so the space is also **O(n)**.
+
+**A small warning about the article:** its last code example (section 6) uses `nextSmaller` without creating it, so it won't run as written. Also, that "next smaller" really means **smaller or equal**.
